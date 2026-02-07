@@ -52,11 +52,11 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
 
-    // LiveData integration with Compose (Requisito do Desafio)
+    // LiveData integration with Compose
     implementation("androidx.compose.runtime:runtime-livedata:1.6.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
 
-    // Retrofit & GSON & OkHttp Logging (Feedback: Adicionar Logs)
+    // Retrofit & GSON & OkHttp Logging
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.11.0")
@@ -64,7 +64,7 @@ dependencies {
     // Coil (Carregamento de Imagens no Compose)
     implementation("io.coil-kt:coil-compose:2.5.0")
 
-    // Testes (Requisito do Desafio)
+    // Testes
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.mockito:mockito-core:5.7.0")
     testImplementation("org.mockito.kotlin:mockito-kotlin:5.2.1")
