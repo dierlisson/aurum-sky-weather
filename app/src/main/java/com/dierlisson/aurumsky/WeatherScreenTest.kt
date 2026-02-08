@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.dierlisson.aurumsky.data.model.Condition
 import com.dierlisson.aurumsky.data.model.Current
 import com.dierlisson.aurumsky.data.model.Location
@@ -19,38 +21,45 @@ class WeatherScreenTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun whenIdle_showsInstructionText() {
-        // Arrange
+    fun whenScreenLoads_showsTitleAndSearchField() {
         composeTestRule.setContent {
             WeatherContent(uiState = WeatherUiState.Idle, onSearch = {})
         }
 
-        // Assert: Verifica se o texto inicial aparece
-        composeTestRule.onNodeWithTag("IdleText").assertIsDisplayed()
+        // Verifica se o título do App está visível
+        composeTestRule.onNodeWithText("AurumSky").assertIsDisplayed()
+
+        // Verifica se o campo de busca está visível
+        composeTestRule.onNodeWithTag("SearchField").assertIsDisplayed()
+    }
+
+    @Test
+    fun whenIdle_showsInstructionText() {
+        composeTestRule.setContent {
+            WeatherContent(uiState = WeatherUiState.Idle, onSearch = {})
+        }
+
+        // Verifica o novo texto de instrução (atualizado conforme o novo layout)
+        composeTestRule.onNodeWithText("Busque por uma cidade").assertIsDisplayed()
     }
 
     @Test
     fun whenLoading_showsProgressIndicator() {
-        // Arrange
         composeTestRule.setContent {
             WeatherContent(uiState = WeatherUiState.Loading, onSearch = {})
         }
 
-        // Assert: Verifica se o loading aparece
         composeTestRule.onNodeWithTag("LoadingIndicator").assertIsDisplayed()
     }
 
     @Test
     fun whenSuccess_showsWeatherData() {
-        // Arrange: Criando dados fake com a estrutura da WeatherAPI
+        // Mock de dados da WeatherAPI
         val fakeData = WeatherResponse(
-            location = Location(
-                name = "Vitória",
-                country = "Brazil"
-            ),
+            location = Location(name = "Vitória", country = "Brazil"),
             current = Current(
                 tempC = 30.0,
-                humidity = 70,
+                humidity = 55,
                 condition = Condition(
                     text = "Ensolarado",
                     icon = "//cdn.weatherapi.com/weather/64x64/day/113.png"
@@ -62,26 +71,32 @@ class WeatherScreenTest {
             WeatherContent(uiState = WeatherUiState.Success(fakeData), onSearch = {})
         }
 
-        // Assert: Verifica se o Card de sucesso aparece
+        // Verifica se o Card apareceu
         composeTestRule.onNodeWithTag("SuccessCard").assertIsDisplayed()
 
-        // Assert: Verifica se o nome da cidade e país estão na tela
+        // Verifica os dados formatados
         composeTestRule.onNodeWithText("Vitória, Brazil").assertIsDisplayed()
-
-        // Assert: Verifica se a temperatura formatada aparece
         composeTestRule.onNodeWithText("30°C").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Ensolarado").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Umidade: 55%").assertIsDisplayed()
     }
 
     @Test
-    fun whenError_showsErrorMessage() {
-        // Arrange
+    fun whenError_showsErrorMessageAndRetryButton() {
         val errorMessage = "Cidade não encontrada"
+
         composeTestRule.setContent {
             WeatherContent(uiState = WeatherUiState.Error(errorMessage), onSearch = {})
         }
 
-        // Assert: Verifica se o Card de erro e a mensagem aparecem
+        // Verifica o Card de erro
         composeTestRule.onNodeWithTag("ErrorCard").assertIsDisplayed()
+
+        // Verifica o título "Ops!" e a mensagem
+        composeTestRule.onNodeWithText("Ops!").assertIsDisplayed()
         composeTestRule.onNodeWithText(errorMessage).assertIsDisplayed()
+
+        // Verifica se o botão de tentar novamente existe
+        composeTestRule.onNodeWithText("Tentar Novamente").assertIsDisplayed()
     }
 }
