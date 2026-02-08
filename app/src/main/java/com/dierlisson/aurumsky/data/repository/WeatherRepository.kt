@@ -11,7 +11,7 @@ class WeatherRepository(private val apiService: WeatherApiService) {
     // Usei o Dispatchers.IO para garantir que rode fora da UI Thread, não deixando o app crashar/travar.
     suspend fun getWeather(city: String, apiKey: String): WeatherResponse {
         return withContext(Dispatchers.IO) {
-            apiService.getWeather(cityName = city, apiKey = apiKey)
+            apiService.getWeather(query = city, apiKey = apiKey)
         }
     }
 }

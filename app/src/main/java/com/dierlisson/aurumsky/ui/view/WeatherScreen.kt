@@ -3,7 +3,6 @@ package com.dierlisson.aurumsky.ui.view
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -14,25 +13,36 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
+import com.dierlisson.aurumsky.data.model.WeatherResponse
 import com.dierlisson.aurumsky.ui.viewmodel.WeatherUiState
 import com.dierlisson.aurumsky.ui.viewmodel.WeatherViewModel
 
-@OptIn(ExperimentalComposeUiApi::class)
+// 1. COMPONENTE STATEFUL
 @Composable
 fun WeatherScreen(viewModel: WeatherViewModel) {
-    // Observando o LiveData como State do Compose
     val uiState by viewModel.uiState.observeAsState(initial = WeatherUiState.Idle)
 
-    // Estado local para o texto do campo de busca
+
+    WeatherContent(
+        uiState = uiState,
+        onSearch = { city -> viewModel.fetchWeather(city) }
+    )
+}
+
+// 2. COMPONENTE STATELESS
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun WeatherContent(
+    uiState: WeatherUiState,
+    onSearch: (String) -> Unit
+) {
     var cityText by remember { mutableStateOf("") }
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -43,13 +53,13 @@ fun WeatherScreen(viewModel: WeatherViewModel) {
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        //  Header
+        // Título / Header
         Text(
             text = "AurumSky",
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 24.dp, top = 16.dp)
+            modifier = Modifier.padding(vertical = 24.dp)
         )
 
         // Campo de Busca
@@ -58,54 +68,55 @@ fun WeatherScreen(viewModel: WeatherViewModel) {
             onValueChange = { cityText = it },
             label = { Text("Digite a cidade") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("SearchField"), // Tag para teste de UI
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(
                 onSearch = {
-                    viewModel.fetchWeather(cityText)
+                    onSearch(cityText)
                     keyboardController?.hide()
                 }
             ),
             trailingIcon = {
-                IconButton(onClick = {
-                    viewModel.fetchWeather(cityText)
-                    keyboardController?.hide()
-                }) {
+                IconButton(
+                    onClick = {
+                        onSearch(cityText)
+                        keyboardController?.hide()
+                    },
+                    modifier = Modifier.testTag("SearchButton") // Tag para teste de UI
+                ) {
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = "Buscar",
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                focusedLabelColor = MaterialTheme.colorScheme.primary,
-                cursorColor = MaterialTheme.colorScheme.primary
-            )
+            }
         )
 
         Spacer(modifier = Modifier.height(32.dp))
 
         // Gerenciamento de Estados
-        when (val state = uiState) {
+        when (uiState) {
             is WeatherUiState.Idle -> {
                 Text(
                     text = "Digite uma cidade para começar.",
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    modifier = Modifier.testTag("IdleText")
                 )
             }
             is WeatherUiState.Loading -> {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("LoadingIndicator")
+                )
             }
             is WeatherUiState.Error -> {
-                ErrorCard(message = state.message) {
-                    viewModel.fetchWeather(cityText)
-                }
+                ErrorCard(message = uiState.message, onRetry = { onSearch(cityText) })
             }
             is WeatherUiState.Success -> {
-                WeatherSuccessCard(state.data)
+                WeatherSuccessCard(uiState.data)
             }
         }
     }
@@ -115,28 +126,37 @@ fun WeatherScreen(viewModel: WeatherViewModel) {
 fun ErrorCard(message: String, onRetry: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("ErrorCard")
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = "Ops!", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
-            Text(text = message, color = MaterialTheme.colorScheme.onErrorContainer)
+            Text(
+                text = "Ops!",
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
             Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onRetry) {
-                Text("Tentar Novamente")
-            }
+            Button(onClick = onRetry) { Text("Tentar Novamente") }
         }
     }
 }
 
 @Composable
-fun WeatherSuccessCard(data: com.dierlisson.aurumsky.data.model.WeatherResponse) {
+fun WeatherSuccessCard(data: WeatherResponse) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("SuccessCard"),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface) // Cinza escuro ou Branco
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
@@ -144,7 +164,7 @@ fun WeatherSuccessCard(data: com.dierlisson.aurumsky.data.model.WeatherResponse)
         ) {
             // Nome da Cidade e País
             Text(
-                text = "${data.cityName}, ${data.sys.country}",
+                text = "${data.location.name}, ${data.location.country}",
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
@@ -152,16 +172,17 @@ fun WeatherSuccessCard(data: com.dierlisson.aurumsky.data.model.WeatherResponse)
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Temperatura Grande
+            // Temperatura
             Text(
-                text = "${data.main.temp.toInt()}°C",
-                style = MaterialTheme.typography.displayLarge, // Fonte bem grande
+                text = "${data.current.tempC.toInt()}°C",
+                style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.ExtraBold
             )
 
             // Ícone do Clima
-            val iconUrl = "https://openweathermap.org/img/wn/${data.weather.firstOrNull()?.icon}@4x.png"
+            val iconUrl = "https:${data.current.condition.icon}"
+
             Image(
                 painter = rememberAsyncImagePainter(iconUrl),
                 contentDescription = null,
@@ -171,16 +192,16 @@ fun WeatherSuccessCard(data: com.dierlisson.aurumsky.data.model.WeatherResponse)
 
             // Descrição
             Text(
-                text = data.weather.firstOrNull()?.description?.replaceFirstChar { it.uppercase() } ?: "",
+                text = data.current.condition.text,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.secondary
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Humidade
+            // Umidade
             Text(
-                text = "Umidade: ${data.main.humidity}%",
+                text = "Umidade: ${data.current.humidity}%",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
             )

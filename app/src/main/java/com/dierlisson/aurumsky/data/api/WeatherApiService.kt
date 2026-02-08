@@ -5,11 +5,11 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 interface WeatherApiService {
-    @GET("data/2.5/weather")
+
+    @GET("current.json")
     suspend fun getWeather(
-        @Query("q") cityName: String,
-        @Query("appid") apiKey: String,
-        @Query("units") units: String = "metric",
-        @Query("lang") lang: String = "pt_br"
+        @Query("q") query: String,
+        @Query("key") apiKey: String,
+        @Query("lang") lang: String = "pt"
     ): WeatherResponse
 }
