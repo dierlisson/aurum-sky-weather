@@ -22,7 +22,8 @@ Essa refatoração demonstrou a eficácia do padrão **Repository**, pois a muda
 
 | Busca & Sucesso | Tratamento de Erro |
 |:---:|:---:|
-| <img src="https://github.com" width="260" /> | <img src="https://github.com" width="260" /> |
+| <img src="https://github.com/user-attachments/assets/2b575e01-2219-496c-b074-cbe4d442a7fb" width="260" /> <img src="https://github.com/user-attachments/assets/b4061689-79c7-4e5f-bff5-14a356106255" width="260" /> | <img src="https://github.com/user-attachments/assets/94ab8d7b-8f5c-4c4b-856f-4548a1c897a6" width="260" /> <img src="https://github.com/user-attachments/assets/b809f52d-c962-4dba-a2ee-b97691f8181d" width="260" /> |
+
 
 ---
 
