@@ -64,7 +64,8 @@ Para rodar este projeto localmente, você precisará do Android Studio e de uma 
 
 1.  **Clone o repositório:**
     ```bash
-    git clone [https://github.com/dierlisson/aurum-sky-weather.git](https://github.com/dierlisson/aurum-sky-weather.git)
+    git clone https://github.com/dierlisson/aurum-sky-weather.git
+    cd aurum-sky-weather
     ```
 2.  **Abra o projeto** no Android Studio e aguarde o Gradle sincronizar.
 3.  **Configure a API Key:**
